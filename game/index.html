@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Starfall Court — Duel of the Four Banners</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- ======================= TITLE SCREEN ======================= -->
+  <section id="title-screen" class="screen">
+    <div class="stars" aria-hidden="true"></div>
+    <div class="title-inner">
+      <p class="title-kicker">A DUEL OF THE FOUR BANNERS</p>
+      <h1 class="game-title">STARFALL<br><span>COURT</span></h1>
+      <p class="title-tag">Raise your banner. Spend your starlight wisely.<br>
+      Bring the Pale Regent's court to its knees — one card at a time.</p>
+
+      <div id="title-fan" class="title-fan" aria-hidden="true"></div>
+
+      <div class="difficulty-row" role="group" aria-label="Difficulty">
+        <button class="diff-btn" data-diff="squire">Squire<small>Regent 20 life · gentle</small></button>
+        <button class="diff-btn chosen" data-diff="regent">Regent<small>Regent 26 life · fair duel</small></button>
+        <button class="diff-btn" data-diff="nightmare">Nightmare<small>Regent 32 life · ruthless</small></button>
+      </div>
+
+      <div class="title-actions">
+        <button id="start-btn" class="big-btn">⚔ &nbsp;Begin the Duel</button>
+        <button id="help-btn" class="ghost-btn">How to play</button>
+      </div>
+      <p class="title-keys">Mouse: click a card, then click its target &nbsp;·&nbsp;
+        Keys: <b>1–7</b> pick card · <b>← →</b> choose target · <b>Enter</b> confirm ·
+        <b>Space</b> end turn · <b>M</b> mute</p>
+      <p id="title-record" class="title-record"></p>
+    </div>
+  </section>
+
+  <!-- ======================= BATTLE TABLE ======================= -->
+  <section id="game-screen" class="screen hidden">
+    <div class="table-felt" aria-hidden="true"></div>
+
+    <!-- Opponent strip: portrait, life, hand of card backs, deck -->
+    <div class="hero-strip foe-strip">
+      <div class="hero-badge" id="foe-badge">
+        <div class="hero-face foe-face">♜</div>
+        <div class="hero-meta">
+          <div class="hero-name">The Pale Regent</div>
+          <div class="hero-sub" id="foe-sub">Keeper of the Hollow Throne</div>
+        </div>
+        <div class="life-orb foe-life" id="foe-life"><span>26</span><small>LIFE</small></div>
+        <div class="armor-chip hidden" id="foe-armor">🛡 0</div>
+      </div>
+      <div class="foe-hand" id="foe-hand" aria-label="Opponent hand"></div>
+      <div class="side-piles">
+        <div class="pile deck-pile" id="foe-deck"><span class="pile-count">20</span><small>DECK</small></div>
+        <div class="mana-read" id="foe-mana">◆ 0/0</div>
+      </div>
+    </div>
+
+    <!-- Opponent board -->
+    <div class="board-row foe-board" id="foe-board" aria-label="Opponent board"></div>
+
+    <!-- Centre divider: turn banner, battle log, end turn -->
+    <div class="centre-bar">
+      <div class="turn-medallion" id="turn-medallion">
+        <span id="turn-label">YOUR TURN</span>
+        <small id="round-label">Round 1</small>
+      </div>
+      <div class="battle-log" id="battle-log" aria-live="polite"></div>
+      <div class="centre-actions">
+        <button id="end-turn-btn" class="end-btn">End Turn »</button>
+        <button id="concede-btn" class="mini-btn" title="Concede the duel">Concede</button>
+        <button id="mute-btn" class="mini-btn" title="Toggle sound (M)">♪ Sound</button>
+      </div>
+    </div>
+
+    <!-- Player board -->
+    <div class="board-row my-board" id="my-board" aria-label="Your board"></div>
+
+    <!-- Player strip: portrait, life, mana crystals, hand -->
+    <div class="hero-strip my-strip">
+      <div class="hero-badge" id="my-badge">
+        <div class="hero-face my-face">♞</div>
+        <div class="hero-meta">
+          <div class="hero-name">You, the Bannerlord</div>
+          <div class="hero-sub" id="my-sub">Champion of the Fallen Star</div>
+        </div>
+        <div class="life-orb my-life" id="my-life"><span>26</span><small>LIFE</small></div>
+        <div class="armor-chip hidden" id="my-armor">🛡 0</div>
+      </div>
+      <div class="mana-zone">
+        <div class="mana-label">STARLIGHT <b id="mana-text">1/1</b></div>
+        <div class="mana-crystals" id="mana-crystals"></div>
+      </div>
+      <div class="side-piles">
+        <div class="pile deck-pile" id="my-deck"><span class="pile-count">20</span><small>DECK</small></div>
+        <div class="score-read" id="score-read">Score 0</div>
+      </div>
+    </div>
+    <div class="my-hand" id="my-hand" aria-label="Your hand"></div>
+    <div class="hint-line" id="hint-line">Click a glowing card to play it. Click one of your minions, then a target, to attack.</div>
+  </section>
+
+  <!-- ======================= HELP OVERLAY ======================= -->
+  <div id="help-overlay" class="overlay hidden">
+    <div class="overlay-card help-card">
+      <h2>How the duel is fought</h2>
+      <div class="help-grid">
+        <div><h3>◆ Starlight</h3><p>You gain one more starlight crystal each round (up to 8) and they refill every turn. A card's cost is the blue gem in its corner.</p></div>
+        <div><h3>⚔ Attacking</h3><p>Minions can attack the round after they arrive — unless they have <b>Swift</b>. Click your minion, then an enemy minion or the Regent. Both deal their attack to each other.</p></div>
+        <div><h3>🛡 Guard</h3><p>While a <b>Guard</b> minion stands, attackers must strike it first. <b>Aegis</b> swallows the first hit entirely.</p></div>
+        <div><h3>✦ Banner bonds</h3><p>Cards belong to four banners — Ember, Tide, Grove and Star. Some grow stronger beside allies of their own banner. Mix banners for answers, or commit for synergy.</p></div>
+        <div><h3>☠ Venom &amp; Leech</h3><p><b>Venom</b> destroys any minion it wounds. <b>Leech</b> heals your hero for the damage it deals.</p></div>
+        <div><h3>♜ Victory</h3><p>Reduce the Pale Regent to 0 life before your own court falls. Empty decks bite: fatigue damage grows each draw.</p></div>
+      </div>
+      <button id="help-close" class="big-btn">To the table</button>
+    </div>
+  </div>
+
+  <!-- ======================= END OVERLAY ======================= -->
+  <div id="end-overlay" class="overlay hidden">
+    <div class="overlay-card end-card">
+      <div class="end-crest" id="end-crest">♞</div>
+      <h2 id="end-title">VICTORY</h2>
+      <p id="end-flavour">The Hollow Throne is yours.</p>
+      <div class="end-stats" id="end-stats"></div>
+      <div class="title-actions">
+        <button id="rematch-btn" class="big-btn">⚔ &nbsp;Duel Again</button>
+        <button id="menu-btn" class="ghost-btn">Back to title</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="floaters" aria-hidden="true"></div>
+  <div id="banner-flash" class="hidden" aria-hidden="true"></div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
